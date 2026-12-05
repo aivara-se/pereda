@@ -1,0 +1,16 @@
+version: 2
+
+# Six workspaces under `apps/` and `libs/` share one root `bun.lock`, so the
+# `bun` entry needs the root only. The desktop app builds with `tinyjs`, which
+# is installed outside this repository and is therefore not in this file.
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Stockholm
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
