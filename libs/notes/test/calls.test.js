@@ -67,6 +67,17 @@ describe("the log", () => {
     expect(log.days[29].day).toBe(dayBefore(29));
     store.close();
   });
+  test("keeps today's stored counter as the first entry", () => {
+    const store = memoryStore();
+    store.save(NOW, "today", 2);
+    store.save(dayBefore(1), "one", 1);
+    expect(openLog(store, {}, NOW).days[0]).toEqual({
+      day: NOW,
+      body: "today",
+      seq: 2,
+    });
+    store.close();
+  });
   test("refuses a bound that is not a date", () => {
     const store = memoryStore();
     expect(() => openLog(store, { before: "yesterday" }, NOW)).toThrow(
