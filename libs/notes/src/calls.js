@@ -18,6 +18,27 @@ import {
 const PAGE = 30;
 
 /**
+ * One page of the log above `upper`, newest first, and whether an older day is
+ * left. When `first` is given, that day is the page's first entry whatever its
+ * body: the stored row, or an empty one with counter 0 when nothing was ever
+ * written there. A day that is already on the page is not repeated, so the
+ * caller does not have to filter it out.
+ */
+function page(notes, upper, first) {
+  const rows = notes.page(upper, PAGE + 1);
+  const more = rows.length > PAGE;
+  let days = rows.slice(0, PAGE);
+  if (first !== undefined) {
+    const row = notes.day(first);
+    const top = row
+      ? { day: first, body: row.body, seq: row.seq }
+      : { day: first, body: "", seq: 0 };
+    days = [top, ...days.filter((entry) => entry.day !== first)];
+  }
+  return { days, more };
+}
+
+/**
  * One page of the log: today on the first page, then the days before the oldest
  * one loaded, newest first. A day with nothing written is skipped, except today,
  * which is the first entry even when it is empty. `from` opens the log at a day
@@ -32,16 +53,9 @@ export function openLog(notes, params, current = today()) {
     throw new Error("That is not a date.");
   const upper =
     from === undefined ? (before ?? addDays(current, 1)) : addDays(from, 1);
-  const rows = notes.page(upper, PAGE + 1);
-  const more = rows.length > PAGE;
-  let days = rows.slice(0, PAGE);
-  if (before === undefined && from === undefined) {
-    const row = notes.day(current);
-    const first = row
-      ? { day: current, body: row.body, seq: row.seq }
-      : { day: current, body: "", seq: 0 };
-    days = [first, ...days.filter((entry) => entry.day !== current)];
-  }
+  const first =
+    before === undefined && from === undefined ? current : undefined;
+  const { days, more } = page(notes, upper, first);
   return { today: current, days, more };
 }
 
@@ -82,18 +96,8 @@ export function searchNotes(notes, params, current = today()) {
     return { refused: error.message };
   }
   if (jump !== null) {
-    const rows = notes.page(jump.upper, PAGE + 1);
-    const more = rows.length > PAGE;
-    let days = rows.slice(0, PAGE);
-    if (jump.day === current) {
-      const row = notes.day(current);
-      if (row === null || row.body === "") {
-        days = [
-          { day: current, body: "", seq: row === null ? 0 : row.seq },
-          ...days.filter((entry) => entry.day !== current),
-        ];
-      }
-    }
+    const first = jump.day === current ? current : undefined;
+    const { days, more } = page(notes, jump.upper, first);
     return { jump: { day: jump.day, days, more } };
   }
   return { days: notes.search(params.query, current) };
