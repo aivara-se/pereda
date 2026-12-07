@@ -11,6 +11,6 @@
     "./store.js": "./src/store.js"
   },
   "dependencies": {
-    "@lezer/markdown": "^1.8.1"
+    "@lezer/markdown": "^1.8.3"
   }
 }
