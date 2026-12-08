@@ -5,6 +5,7 @@
 import { SHORTCUT_ID, shortcutNotice } from "../shared/shortcut.js";
 import { DATA_FOLDER_EVENT } from "../shared/menu.js";
 import { keyAction } from "@pereda/keys/keys.js";
+import { jumpNotice as jumpSentence } from "@pereda/notes/calls.js";
 import { writingNotice } from "@pereda/notes/midnight.js";
 import { noteEditor } from "@pereda/note-editor";
 
@@ -684,13 +685,7 @@ function showJump({ day, days, more: hasMore }) {
     focused.note.focusEnd();
   }
   pageEl.scrollTop = 0;
-  if (days.length === 0) {
-    jumpNotice = `No note on or before ${shortDate(day)}.`;
-  } else if (days[0].day !== day) {
-    jumpNotice = `No note on ${shortDate(day)} — showing ${shortDate(days[0].day)}.`;
-  } else {
-    jumpNotice = "";
-  }
+  jumpNotice = jumpSentence(day, days, shortDate);
   updateFade();
   renderStatus();
 }

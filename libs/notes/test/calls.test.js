@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 
-import { openLog, saveDay, searchNotes } from "../src/calls.js";
+import { jumpNotice, openLog, saveDay, searchNotes } from "../src/calls.js";
 import { addDays } from "../src/day.js";
 import { openStore } from "../src/store.js";
 
@@ -177,5 +177,29 @@ describe("the search", () => {
       "A search needs words.",
     );
     store.close();
+  });
+});
+
+describe("the jump notice", () => {
+  test("says nothing when the page starts at the day asked for", () => {
+    expect(jumpNotice("2026-12-08", [{ day: "2026-12-08" }])).toBe("");
+  });
+
+  test("names the newest day before an empty one", () => {
+    expect(jumpNotice("2026-12-08", [])).toBe(
+      "No note on or before 2026-12-08.",
+    );
+  });
+
+  test("names the day it landed on", () => {
+    expect(jumpNotice("2026-12-08", [{ day: "2026-12-05" }])).toBe(
+      "No note on 2026-12-08 — showing 2026-12-05.",
+    );
+  });
+
+  test("formats both days through the caller's formatter", () => {
+    expect(
+      jumpNotice("2026-12-08", [{ day: "2026-12-05" }], (d) => d.slice(8)),
+    ).toBe("No note on 08 — showing 05.");
   });
 });

@@ -60,6 +60,19 @@ export function openLog(notes, params, current = today()) {
 }
 
 /**
+ * The status line for a day that was asked for and is not at the top of the page
+ * it opened: nothing when the page starts at the day, the days before it when
+ * the day is empty, and the day it landed on otherwise. The same sentence in
+ * both surfaces, so a jump reads the same on the desktop and in the page.
+ */
+export function jumpNotice(day, days, format = (value) => value) {
+  if (days.length === 0) return `No note on or before ${format(day)}.`;
+  if (days[0].day !== day)
+    return `No note on ${format(day)} — showing ${format(days[0].day)}.`;
+  return "";
+}
+
+/**
  * Save a whole body with the page's counter. An older counter loses the
  * comparison in the store and is reported instead of pretending to save.
  */

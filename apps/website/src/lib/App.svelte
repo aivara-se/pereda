@@ -7,6 +7,7 @@
   import Search from "#lib/Search.svelte";
   import Settings from "#lib/Settings.svelte";
   import { writingNotice } from "@pereda/notes/midnight.js";
+  import { jumpNotice } from "@pereda/notes/calls.js";
 
   import { call } from "#lib/client.js";
   import { formatNoticeDay, formatShortDay } from "#lib/days.js";
@@ -95,13 +96,8 @@
     midnight = null;
     logEl.scrollTop = 0;
     if (from !== undefined) {
-      if (days.length === 0) {
-        say(`No note on or before ${formatShortDay(from)}.`);
-      } else if (days[0].day !== from) {
-        say(
-          `No note on ${formatShortDay(from)} — showing ${formatShortDay(days[0].day)}.`,
-        );
-      }
+      const notice = jumpNotice(from, days, formatShortDay);
+      if (notice !== "") say(notice);
     }
   }
 
@@ -222,13 +218,8 @@
     loaded = true;
     midnight = null;
     logEl.scrollTop = 0;
-    if (days.length === 0) {
-      say(`No note on or before ${formatShortDay(day)}.`);
-    } else if (days[0].day !== day) {
-      say(
-        `No note on ${formatShortDay(day)} — showing ${formatShortDay(days[0].day)}.`,
-      );
-    }
+    const notice = jumpNotice(day, days, formatShortDay);
+    if (notice !== "") say(notice);
   }
 
   /**
